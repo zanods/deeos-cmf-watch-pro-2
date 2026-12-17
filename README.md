@@ -38,3 +38,11 @@ Unofficial project, not affiliated with CMF/Nothing. Flashing modified firmware 
 ## License
 
 All rights reserved. Personal use only. No permission is granted to copy, modify, or redistribute this project.
+
+## Languages
+
+DeeOS currently supports English and Vietnamese (EN-VI). Want another language? Star the repository and leave a comment requesting it.
+
+## Rollback to stock OS
+
+To return to the original stock OS, flash the stock rollback package for your exact firmware base with the same laptop flashing procedure and hash verification described in [docs/rollback.md](docs/rollback.md). Stock firmware binaries are not redistributed in this repository.
