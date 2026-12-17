@@ -46,3 +46,11 @@ DeeOS currently supports English and Vietnamese (EN-VI). Want another language? 
 ## Rollback to stock OS
 
 To return to the original stock OS, flash the stock rollback package for your exact firmware base with the same laptop flashing procedure and hash verification described in [docs/rollback.md](docs/rollback.md). Stock firmware binaries are not redistributed in this repository.
+
+## Demo
+
+![Emoji demo](https://github.com/zanods/deeos-cmf-watch-pro-2/releases/download/v9.4.11/v9411-emoji-font-render-offline.png)
+
+![OTA updating demo](https://github.com/zanods/deeos-cmf-watch-pro-2/releases/download/v9.4.11/v9411-emu-ota-updating.png)
+
+![Long notification demo](https://github.com/zanods/deeos-cmf-watch-pro-2/releases/download/v9.4.11/v9410-emu-notify-popup.png)
