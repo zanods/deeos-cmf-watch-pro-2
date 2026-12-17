@@ -49,100 +49,18 @@ To return to the original stock OS, flash the stock rollback package for your ex
 
 ## Demo
 
-### Boot animation
+![Boot animation](docs/images/boot-animation-contact-sheet.png)
 
-![boot animation contact sheet](docs/images/boot-animation-contact-sheet.png)
+![Lonely Cat watchface](docs/images/watchface-lonely-cat.png)
 
-![boot v82 contact sheet](docs/images/boot-v82-contact-sheet.png)
+![Watchfaces](docs/images/watchfaces-contact-sheet.png)
 
-![boot v941 frames](docs/images/boot-v941-frames.png)
+![Menu](docs/images/menu-gas-station.png)
 
-![boot final frame](docs/images/boot-final-frame.png)
+![Music player](docs/images/music-player.png)
 
-### Watchfaces & backgrounds
+![Long notification](docs/images/notification-long-popup.png)
 
-![watchface lonely cat](docs/images/watchface-lonely-cat.png)
+![Emoji glyphs](docs/images/emoji-1413-glyphs.png)
 
-![watchface bears](docs/images/watchface-bears.png)
-
-![watchface glass star](docs/images/watchface-glass-star.png)
-
-![watchface money](docs/images/watchface-money.png)
-
-![carousel lonely cat](docs/images/carousel-lonely-cat.png)
-
-![carousel bears](docs/images/carousel-bears.png)
-
-![carousel glass star](docs/images/carousel-glass-star.png)
-
-![carousel money](docs/images/carousel-money.png)
-
-![watchfaces contact sheet](docs/images/watchfaces-contact-sheet.png)
-
-![music background streetlight](docs/images/music-background-streetlight.png)
-
-### Menu & quick settings
-
-![menu gas station](docs/images/menu-gas-station.png)
-
-![menu stock layout](docs/images/menu-stock-layout.png)
-
-![menu stock glass](docs/images/menu-stock-glass.png)
-
-![quick settings](docs/images/quick-settings.png)
-
-![custom apps](docs/images/custom-apps.png)
-
-### Music
-
-![music player](docs/images/music-player.png)
-
-![music card](docs/images/music-card.png)
-
-### Notifications
-
-![notification long popup](docs/images/notification-long-popup.png)
-
-![notification long scroll](docs/images/notification-long-scroll.png)
-
-![notification list](docs/images/notification-list.png)
-
-![notification detail](docs/images/notification-detail.png)
-
-![notification transparency demo](docs/images/notification-transparency-demo.png)
-
-![paired popup](docs/images/paired-popup.png)
-
-### Emoji & Vietnamese font
-
-![emoji 1413 glyphs](docs/images/emoji-1413-glyphs.png)
-
-![vietnamese font preview](docs/images/vietnamese-font-preview.png)
-
-![font compare](docs/images/font-compare.png)
-
-### Weather
-
-![weather daklak sunny](docs/images/weather-daklak-sunny.png)
-
-![weather hochiminh rain](docs/images/weather-hochiminh-rain.png)
-
-### Settings & system
-
-![settings about deeos](docs/images/settings-about-deeos.png)
-
-![settings 1](docs/images/settings-1.png)
-
-![settings 2](docs/images/settings-2.png)
-
-![settings 3](docs/images/settings-3.png)
-
-![settings haptic levels](docs/images/settings-haptic-levels.png)
-
-![power dialog](docs/images/power-dialog.png)
-
-![language picker](docs/images/language-picker.png)
-
-### OTA update
-
-![ota updating](docs/images/ota-updating.png)
+![OTA updating](docs/images/ota-updating.png)
