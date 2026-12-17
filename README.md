@@ -49,7 +49,7 @@ To return to the original stock OS, flash the stock rollback package for your ex
 
 ## Demo
 
-![Boot animation](docs/images/boot-animation-contact-sheet.png)
+![Boot animation](docs/images/boot-final-frame.png)
 
 ![Lonely Cat watchface](docs/images/watchface-lonely-cat.png)
 
