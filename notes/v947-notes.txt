@@ -1,0 +1,118 @@
+DeeOS 9.4.7 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.7:
+   JX402_V1.0.0.73.vi-ui-slim-v947-EMULATOR-ONLY.bin
+   12,313,160 B  SHA-256 4b4fa4d998b96752ba18c6a6225b3866d8c7f308258a7d01eec8aa2255c4697f
+   versions res 0x5c / fonts 0x4d / res_e 25 / sdfs_k 0x30
+   (cao hon 9.4.6 0x5a/0x4b/23/0x2e va rollback-for-946 0x5b/0x4c/24/0x2f)
+   Payload res/fonts/res_e/sdfs_k byte-identical 9.4.6.
+   App diff vs 9.4.6 dung 43 byte: ACTH/vtable/label + pattern table
+   + prop0x27 handler ptr.
+2. Rollback ve DeeOS v9.4.1 stable:
+   JX402_V1.0.0.73.rollback-v941stable-for-v947-EMULATOR-ONLY.bin
+   12,089,928 B  SHA-256 574aef797ba2ee64b42e81067418a0f88e5457e326f2ee9eaac9dbe6775916f1
+   versions res 0x5d / fonts 0x4e / res_e 26 / sdfs_k 0x31 (cao hon 9.4.7)
+   Payload v9.4.1 nguyen ven. CHI flash rollback neu can.
+   Truoc rollback vat ly set mat Lonely Cat 273.
+   Sau rollback KHONG flash lai 9.4.7 duoc (version thap hon).
+3. Installer loader/apps Windows (KHONG Vibration Lab/v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v947.zip
+   181,169 B  SHA-256 b48175b9775bbd923ad9d8db36547ee0b0186d6c7ed1f24e85a489dee3ba4eb5
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage (5 app),
+   zip CRC + hash tung app da verify trong build.
+Duong flash vat ly: v9.4.6 -> 9.4.7 -> rollback neu can.
+fwkit verify ca 2 package: ok.
+Scripts: hidden_files/v947/build_v947.py + gate_v947.py + emu_v947_ui.py.
+Audit: hidden_files/v947-haptics-audit/REPORT.txt.
+
+Rule moi cua Thanh: MOI rung chi 1 nhip (one beat).
+Root cause rung doi khi popup ket noi: BLE_PAIR_REQUEST mid270 (BT 269)
+shake=1 pattern0 = 1 pulse 300ms; PAIR_SUCCESS mid267/266 shake=0 im.
+Emu v9.4.6 carousel log: mid270 dung 1 PWM set duty191, stop +301ms;
+mid267 chi stop. 300ms dai gap 10x Tick preview nen cam giac doi/dai,
+co the cong BT+BLE request lien tiep tren may that.
+Fix o pattern table VA 0x101F4A0C (12B/entry {on,off,?,total}):
+  pat  truoc              sau             dung o
+  0    {300,0,1,300}      {30,0,1,30}     pair request, notification MESSAGE,
+                                           15 msgbox pat0, charge buzz
+  1    {500,0,1,500}      {30,0,1,30}     dead noi bo, bit protocol ngoai
+  2    {700,0,1,700}      {30,0,1,30}     dead noi bo
+  3    {300,1700,1,60000} GIU NGUYEN      NGOAI LE: alarm/todo/find-watch/
+                                           cuoc goi den lap 60s (wake/alert)
+  4    {300,1700,1,60000} {30,0,1,30}     ban sao pat3, 0 caller
+  5    {1000,0,1,86400000} GIU NGUYEN     NGOAI LE: SETMOTOR find-watch
+                                           continuous @255 tu dien thoai
+  6    {60,0,1,60}        {30,0,1,30}     UI confirm/shutdown buzz
+  7    {150,850,1,2000}   {30,0,1,30}     countdown timer het gio (handler
+                                           tu lap ~7 lan + ring, van lap Tick)
+  8    {20,0,1,20}        {30,0,1,30}     crown/scroll tick
+  9    {30,0,1,30}        giu nguyen      preview + power (da Tick tu 9.4.5/6)
+Them: prop0x27 shutdown/reboot buzz truoc vibrate(255,pat6) bo qua muc
+rung/Tat -> repoint handler ux2sys 0x101F4448 tu 0x101B9AA9 sang
+play_guard 0x10262FD3: Tick dung muc da chon, Tat im.
+Ngoai le con lai can Thanh chot neu muon Tat im tuyet doi:
+  - pat3 alarm/todo/find-watch/cuoc goi: 1 nhip thi alarm chi con ringtone,
+    cuoc goi chi rung 30ms cho ca hoi chuong.
+  - pat5 SETMOTOR @255: 1 nhip/Tat thi find-my-watch chet.
+  - breath-cue/factory preview @arg level (duration da Tick): Tat/Nhẹ
+    thi cue vo dung nen giu.
+Giu nguyen 9.4.6: menu co dinh tram xang dem, rung 5 muc preview Tick
+30ms, power Tick, carousel 4 mat 273-276, player nhac nui, OTA English.
+Label About: "DeeOS 9.4.7 / rebuild tu 1.0.0.73-wp2.14".
+
+Gate emulator that (khong mock):
+  hidden_files/v947/gate-v947-20261210-061204 VERDICT PASS
+  v9.4.6 -> OTA 9.4.7 accepted a041=01 served 12,372,300B, install
+  app hash khop, boot sach splash 32, notify ACK, assertions=0,
+  khong safe mode/hard fault, OTA frames 150.
+  Anh OTA that files/v947-emu-ota-updating.png: 46% "Updating..."
+  -> OTA rollback v9.4.1 accepted a041=01 served 12,157,328B, boot
+  sach splash 28, notify ACK, assertions=0, OTA frames 145.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+
+Emu UI that (assertions=0, khong safe mode/hard fault moi run):
+  Paired/connect (carousel2 + notify run, BLE bind that):
+  - v9.4.7: mid270 -> mid267, dung 1 PWM set duty191 (muc Manh),
+    ordered stop 55ms / 30ms (2 run; emu shake-path stop cham hon
+    danh nghia 30ms nhu power truoc day 45-67ms).
+  - Control v9.4.6 cung harness: 1 set duty191 stop +301ms.
+  Anh files/v947-emu-paired-popup.png (Paired).
+  Power long-press: sample1 1 set duty191 stop 31ms PASS, sample2
+  1 set stop 67ms emu (pass_duty/one-set, stop cham); run power day du
+  truoc do 1 set stop 35ms, popup mid274, giu/tha khong rung them.
+  Haptic roller 5 muc: dung 1 set/buoc stop 30-31ms, Tat 0 set,
+  persistence qua reboot. Menu tram xang trung hash 9.4.5/9.4.6.
+  Carousel 273-276, player nui, About 9.4.7. Anh files/v947-emu-*.png.
+Chua proven: cam nhan may that (paired/notification/crown 30ms),
+notification popup PWM run rieng (run notify ACK rong, popup khong hien;
+gate boot notify ACK ok nhung khong do PWM), Tat o paired/notification
+(suy tu duty0 ladder), alarm/call/find-watch/SETMOTOR ngoai le chua
+emu lai, weather live re-run, gioi han notify >254B/Gadgetbridge ~128B.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang; set Lonely Cat 273 truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash 4b4fa4d9...c4697f
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v947-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v947-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v947-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v947-EMULATOR-ONLY.bin -v
+Flash xong chi chay installer neu Custom Apps trong (app song qua reset
+thi khoi): giai nen deeos-loader-installer-windows-v947.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can (set Lonely Cat 273 truoc):
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v941stable-for-v947-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that.

@@ -1,0 +1,101 @@
+DeeOS 9.4.6 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.6:
+   JX402_V1.0.0.73.vi-ui-slim-v946-EMULATOR-ONLY.bin
+   12,313,160 B  SHA-256 47da566720b19fac845cd7883566382995d748973db590dc9c86ee27744a0991
+   versions res 0x5a / fonts 0x4b / res_e 23 / sdfs_k 0x2e
+   (cao hon 9.4.5 0x58/0x49/21/0x2c va rollback-for-945 0x59/0x4a/22/0x2d)
+   Payload res/fonts/res_e/sdfs_k byte-identical 9.4.5.
+   App diff vs 9.4.5 dung 12 byte: ACTH 6 + vtable 4 + label '5'->'6'
+   + 1 byte power (duoi).
+2. Rollback ve DeeOS v9.4.1 stable:
+   JX402_V1.0.0.73.rollback-v941stable-for-v946-EMULATOR-ONLY.bin
+   12,089,928 B  SHA-256 7090e03734aa44a994281208086a14a07ba78a2d1cb4f715134600590fe7361a
+   versions res 0x5b / fonts 0x4c / res_e 24 / sdfs_k 0x2f (cao hon 9.4.6)
+   Payload v9.4.1 nguyen ven tu rollback-for-945. CHI flash rollback neu can.
+   Truoc rollback vat ly set mat Lonely Cat 273.
+   Sau rollback KHONG flash lai 9.4.6 duoc (version thap hon).
+3. Installer loader/apps Windows (KHONG v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v946.zip
+   192,554 B  SHA-256 03d1d77ce284ac3e05a4dbd126e4626ff408771bbfae9ae60fa5a0fbec9de9ca
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage/Vibration-Lab,
+   zip CRC + hash tung app da verify trong build.
+Duong flash vat ly: v9.4.5 -> 9.4.6 -> rollback neu can.
+fwkit verify ca 2 package: ok (hidden_files/v946/v946-manifest.json).
+Scripts: hidden_files/v946/build_v946.py + gate_v946.py + emu_v946_ui.py.
+
+Thay doi duy nhat v9.4.6 (root cause RE hidden_files/v946-power-haptic/):
+Nhan giu nut nguon 2s -> POWER_OFF_MSGBOX_ID 0x112 (274) -> shake_start
+-> entry 0x101F4CC0, pattern=(byte+6)>>4=0 -> 1 pulse 300ms o muc rung
+da chon. Stock cung 300ms (khong phai loi patch cua minh).
+Fix dung 1 byte: VA 0x101F4CC6 (app offset 0x1F4CC6) 0x00 -> 0x90,
+pattern 0 -> 9 Tick {30,0,1,30} o muc da chon; Tat (duty 0) im.
+Assert truoc patch: entry bytes 000c00000a28000001000000cc762210,
+name ptr 0x102276CC -> "POWER_OFF_MSGBOX_ID", pattern9 {30,0,1,30},
+pattern0 {300,0,1,300}. KHONG sua pattern0 (msgbox khac/charge giu 300ms).
+Label About: "DeeOS 9.4.6 / rebuild tu 1.0.0.73-wp2.14".
+Giu nguyen 9.4.5: menu co dinh tram xang dem, rung 5 muc preview Tick
+30ms, carousel 4 mat 273-276, player nhac nui, OTA English "Updating...".
+
+Gate emulator that (khong mock):
+  hidden_files/v946/gate-v946-20261210-031851 VERDICT PASS
+  v9.4.5 -> OTA 9.4.6 accepted a041=01 served 12,364,645B, install
+  app hash khop, boot sach splash 32, notify tieng Viet ACK,
+  assertions=0, khong safe mode/hard fault, OTA frames 154.
+  Anh OTA that files/v946-emu-ota-updating.png: 46% "Updating..."
+  (man do firmware 9.4.5 dang chay ve).
+  -> OTA rollback v9.4.1 accepted a041=01 served 12,153,474B, boot
+  sach splash 29, notify ACK, assertions=0, OTA frames 153.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+
+Emu UI that (hidden_files/v946/emu-ui-*, assertions=0, khong safe
+mode/hard fault o moi run):
+  Power long-press (notify.input_event "c 1" giu 4.5s host -> "c 0",
+  tu mat dong ho view16, muc Manh duty 191):
+  - v9.4.6: popup mid:274 khi dang giu, dung 1 PWM set duty 191,
+    khong set them khi giu/tha/msgbox mo 4s, dismiss bang crown ngan
+    ve view16. Anh files/v946-emu-power-msgbox.png (Restart/Power off).
+  - Stop sau set (guest ms, stop dau tien sau set theo thu tu event):
+    55ms (run power) + 45ms + 57ms (poweronly x2). CHUA dat tieu chi
+    25-40ms trong emulator - pattern9 danh nghi 30ms nhung shake path
+    luc msgbox layout stop cham hon; preview Tick truc tiep cung run
+    stop 30-31ms. Khong sua them ngoai 1 byte da chot, khong fake so.
+  - Control v9.4.5 cung harness: dung 1 set duty 191, stop 300ms x2
+    mau - khop pattern0, chung minh patch doi 300 -> ~45-57ms emu.
+  Regression: menu tram xang co dinh (anh trung hash tuyet doi voi
+  9.4.5: 675d1bf0...), haptic roller 10 buoc dung 1 set/buoc stop
+  30-31ms, Tat 0 set, confirm Nhe + persistence qua reboot, About
+  9.4.6, music player nui, carousel 273-276 (BLE set_active, anh
+  273/275 Glass Star tron). Anh that files/v946-emu-*.png.
+Chua proven: cam nhan rung power may that (emu 45-57ms, may that co
+the gan 30ms hon - chi test vat ly moi biet), Tat o power msgbox
+(suy tu duty 0 cua ladder, chua emu rieng muc Tat), giu qua nguong
+6s, weather live re-run tren 9.4.6 (payload parity 9.4.5), gioi han
+notify >254B drop / Gadgetbridge cap ~128B / emoji ngoai 512 glyph.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang; set Lonely Cat 273 truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash 47da5667...a0991
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v946-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v946-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v946-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v946-EMULATOR-ONLY.bin -v
+Flash xong: giai nen deeos-loader-installer-windows-v946.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can (set Lonely Cat 273 truoc):
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v941stable-for-v946-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that.

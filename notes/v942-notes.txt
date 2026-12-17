@@ -1,0 +1,39 @@
+DeeOS 9.4.2 rebuild từ 1.0.0.73-wp2.14 — EMULATOR ONLY, chưa flash
+Candidate: JX402_V1.0.0.73.vi-ui-slim-v942-EMULATOR-ONLY.bin
+SHA-256: 42b629328f69d93a67d03abee73159996d87f5753c699a8e09602c664f1a18be
+Rollback v8.2-stable: JX402_V1.0.0.73.rollback-v82stable-for-v942-EMULATOR-ONLY.bin
+SHA-256: bcb505803eeb03d90c2d1b6bc68aa5eef6955fd68b6e9652c1067da98c5e415f
+Versions candidate res0x50/fonts0x41/res_e13/sdfs0x24, rollback 0x51/0x42/14/0x25.
+Dùng được từ v9.4.1 hoặc rollback-for-v941. Trước rollback vật lý set mặt Lonely Cat 273.
+
+Thay đổi:
+1. Factory reset/clear data: boot thẳng mặt đồng hồ, mặc định Tiếng Việt,
+   bỏ chọn ngôn ngữ + QR Nothing X. Pair Gadgetbridge/laptop sau bình thường.
+   Unbind cũng kích hoạt lại mặc định này. QR Nothing X không còn đường vào.
+2. About > Version: "DeeOS 9.4.2 / rebuild từ 1.0.0.73-wp2.14".
+3. Custom Apps: loader.wp2app là app NAND cài riêng qua BLE, factory reset xóa.
+   Cài lại: tắt Bluetooth điện thoại, pair laptop, scan address rồi cài loader trước,
+   sau đó weather/calendar/reminders/vela-nav/storage/vibration-lab.
+   Không cài Markets/Orbit. Loader SHA-256:
+   90eeade2fe9f9dfe618b0b5487af88aee9297f11895fa98ea0e48e1cb739504f
+4. Notification popup: capture full body BLE <=254B trước clamp record 181B,
+   sanitize cap256 không "...", strip VS16/ZWJ/skin-tone, label cao 720px,
+   crown scroll. Break chars bỏ "." "," nên 8.000đ không tách dòng.
+   Giới hạn cứng: body >254B bị firmware drop; Gadgetbridge client cap 128B
+   vẫn cần nâng phía phone mới nhận đủ text dài. Emoji ngoài bộ 512 glyph
+   (vd 🛒🧾🎁📦🚚) vẫn box. List/detail vẫn record 181B.
+5. Menu transparent: weather strip giữ nguyên trong snapshot, hiện dưới menu.
+   QS/notification snapshot backdrop: CHƯA ship — block 434KB giữ khi clock sống
+   gây MllcFailed + reboot trong emulator (kể cả shared 1 block). QS/msg giữ
+   nền đen stock, không overlap weather.
+
+Emulator evidence (không mock):
+- Reset state: boot view16, lang164=0, menu mở, Custom Apps preload fail khi chưa loader.
+- Paired: BLE install loader+vibration-lab+weather OK, Custom Apps mở list app.
+- QS swipe-down + msg swipe-up + menu: focus OK, 0 assertion/hard fault, boots=1.
+- Long VN notification 193B ShopeeFood: ACK, popup view62, 0 assertion.
+  Ảnh popup trong emu bị màn Paired che, chưa có ảnh visual full-text.
+- OTA/rollback gate PASS: gate-v941-20261209-043604 (v9.4.1 -> v9.4.2 -> rollback v8.2, a041=01 cả hai, boot sạch, notification ACK).
+
+Flash chỉ khi user duyệt đúng hash trên: laptop CMF Watch Utils, pin đầy,
+tắt Bluetooth điện thoại, verify SHA-256, rollback sẵn.

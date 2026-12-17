@@ -1,0 +1,109 @@
+DeeOS 9.4.3 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+====================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash nay):
+1. Firmware : JX402_V1.0.0.73.vi-ui-slim-v943-EMULATOR-ONLY.bin
+   12,299,336 B  SHA-256 bbf101f261039dd9c68b642716384e4b42c1ab7f4cafd61322564980c7a304a4
+   app SHA-256 dd7eed8f4cda0cc69796581f4a29c7389f74db2b3b01b6fbb98c021215b44040
+   versions res 0x53 / fonts 0x44 / res_e 16 / sdfs_k 0x27
+   (cao hon v9.4.2 0x50/0x41/13/0x24 va rollback-for-v942 0x52/0x43/15/0x26)
+2. Rollback ve DeeOS v9.4.1 stable (payload v9.4.1 nguyen ven):
+   JX402_V1.0.0.73.rollback-v941stable-for-v943-EMULATOR-ONLY.bin
+   12,089,928 B  SHA-256 fc77615f6a8edb4b755fe25a1e0150fcc019cee03b8cfcdbef22beb996515475
+   versions res 0x54 / fonts 0x45 / res_e 17 / sdfs_k 0x28 (cao hon v9.4.3)
+   CHI flash rollback neu v9.4.3 loi tren may that. Truoc rollback vat ly
+   set mat ve Lonely Cat 273. Sau rollback KHONG flash lai dung v9.4.3
+   duoc (version thap hon, DATA bi skip); ban sau phai version cao hon
+   0x54/0x45/17/0x28. Dung nhan official OTA tu trang thai do.
+3. Installer loader/apps Windows (KHONG co v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v943.zip
+   191,830 B  SHA-256 c929f32d51393a3df93f37f93f0a885c31d92acf914cda5b0ac009cb0453e057
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage/Vibration-Lab.
+
+Thay doi v9.4.3 (scope chot 2026-12-09):
+1. Carousel: preview 4 mat (273 Lonely Cat, 274 Bears, 275 Glass Star,
+   276 Money) mask tron goc den tuyen, bo nen vuong (8,12,16) + bo gio/
+   ngay bake "13:29 Thu hai 07 thang 12". Emu carousel hien gio/ngay
+   dong dung (Thu tu 09 thang 12). Face resources khac byte-identical.
+2. Bo v9-lab khoi installer bundle.
+3. Rung he thong that: Settings > Haptic/Xuc giac roller 5 muc
+   Rat manh 255 / Manh 191 / Vua 140 / Nhe 89 / Tat 0 (duty PWM /255),
+   preview rung khi chon (pattern 700/500/300/300ms/off), luu property
+   0x24 stock, ap dung notification/alarm/call (pattern cua event giu
+   nguyen, duty theo muc). Emu UART PWM pulse 255/191/140/89 deu thay,
+   confirm Vua -> subtitle "Vua". Luu y: muc Manh (id1, truoc la Tieu
+   chuan 250) gio 191 de thang muc khac biet that; 35% Nhe can cam nhan
+   may that. Khong co pattern picker rieng.
+4. Nhac: player full tron 466 nen nui tuyet (anh Thanh gui, crop dinh
+   nui + nha/hoa, scrim tren/duoi), icon prev/play/next/volume khong
+   con goc den vuong; card widget nghe nhac cung nen nui. Card van la
+   the 344x166 bo goc stock (geometry hard-code, khong tron/full-face
+   duoc bang resource). Emu: player trang no-music + card deu hien nen;
+   vao/ra player 3 lan khong loi. Trang controls khi dang phat chua
+   test duoc trong emu (can nhac tu dien thoai).
+5. Notification dai tieng Viet: giu fix v9.4.2 (capture <=254B, khong
+   "...", crown scroll, 8.000d khong tach). Emu gui body 193B
+   ShopeeFood: ACK, popup view62, 0 assertion; anh popup bi man Paired
+   che trong emu (gap cu tu v9.4.2) nen full-text visual chua proven.
+   Gioi han cung: body >254B bi drop; Gadgetbridge cap ~128B phia phone;
+   emoji ngoai bo 512 glyph van box; list/detail record 181B.
+6. Factory reset: boot thang mat dong ho tieng Viet, bo Nothing X/QR
+   (emu: view16, khong view164 lang, menu mo duoc). Reset xoa loader/
+   apps -> chay lai install.ps1. Emu BLE cai loader+vibration-lab+
+   weather OK, Custom Apps mo duoc (preload_failed=0).
+7. Parity: boot v8.2-quality (splash 28 frames gate), 4 nen chon duoc
+   (GetList 273 274 275 276), menu transparent snapshot theo mat hien
+   tai + weather/location live hien duoi menu (Dak Lak 28 do; mua
+   Ho Chi Minh 26), weather live khong pill/khong bake, About dung
+   "DeeOS 9.4.3 / rebuild tu 1.0.0.73-wp2.14", khong dong custom ROM.
+Out of scope: transparent vuot xuong/vuot len (RAM, Thanh bo), safe
+mode v9.5.
+
+Gate emulator that (khong mock): hidden_files/v942/gate-v941-20261209-102714
+  provision v9.4.2 -> virtual OTA v9.4.3 accepted a041=01, served
+  12,346,659 B, modeled install app hash khop, boot sach boots=1,
+  notification ACK, assertions=0, khong safe mode/hard fault
+  -> virtual OTA rollback-v941stable accepted a041=01, served
+  12,184,766 B, app hash khop, boot sach, notification ACK.
+  VERDICT PASS. fwkit verify ca 2 package PASS (trong builder).
+  Caveat modeled install: nand_all_match=false (TEMP tail) nhu moi gate.
+Emu evidence khac:
+  hidden_files/v941/emu-v943-full2-20261209-095527 (4 mat/carousel/menu/
+    weather/notify/QS/reboot, assertions=0)
+  hidden_files/v943/emu-ui-v943b-20261209-101557 (music view144 x3,
+    haptic view86 roller+PWM, About view78, assertions=0)
+  hidden_files/v943/emu-card-v943-20261209-102606 (music card nen nui;
+    ban dau JPEG 4:4:4 bi hw decoder tu choi, da fix 4:2:0 nhu stock)
+  hidden_files/v943/emu-notify-v943c-20261209-100216 (193B ACK)
+  hidden_files/v942/emu-reset-v943-20261209-100336 (reset view16)
+  hidden_files/v942/emu-loader-v943-20261209-100441 (loader/Custom Apps)
+Anh capture that trong files/: v943-emu-carousel-27x.png, v943-emu-face-27x.png,
+  v943-emu-menu-transparent-weather.png, v943-emu-music-player.png,
+  v943-emu-music-card.png, v943-emu-haptic-roller.png,
+  v943-emu-haptic-subtitle-vua.png, v943-emu-about-version.png,
+  v943-emu-reset-first-boot.png, v943-emu-face-weather-live.png
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai (Gadgetbridge/Nothing X khong tranh)
+[ ] Copy firmware + rollback vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang canh firmware; set Lonely Cat truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash bbf101f2...a304a4
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v943-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v943-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v943-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v943-EMULATOR-ONLY.bin -v
+Flash xong: giai nen deeos-loader-installer-windows-v943.zip (Downloads
+cung duoc), mo PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Script scan dong ho, hoi dia chi, cai loader truoc roi 6 app; popup
+bind/Paired tung app la binh thuong, xac nhan tren dong ho.
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua luc ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that: cam nhan rung 35%, player khi dang phat, notification
+full-text, carousel tren man that con phai Thanh test.

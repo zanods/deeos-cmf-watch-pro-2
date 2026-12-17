@@ -1,0 +1,97 @@
+DeeOS 9.4.5 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.5:
+   JX402_V1.0.0.73.vi-ui-slim-v945-EMULATOR-ONLY.bin
+   12,313,160 B  SHA-256 c9150cbf269bbac564972f80f892c640a0af3b7f86034ebf06f9480acba4c4ba
+   versions res 0x58 / fonts 0x49 / res_e 21 / sdfs_k 0x2c
+   (cao hon 9.4.4B 0x56/0x47/19/0x2a va rollback-for-944 0x57/0x48/20/0x2b)
+2. Rollback ve DeeOS v9.4.1 stable:
+   JX402_V1.0.0.73.rollback-v941stable-for-v945-EMULATOR-ONLY.bin
+   12,089,928 B  SHA-256 50aed4289d34fd54c116464f17672390d2c1ea76c335cd9adcbf25694cd5a9f7
+   versions res 0x59 / fonts 0x4a / res_e 22 / sdfs_k 0x2d (cao hon 9.4.5)
+   Payload v9.4.1 nguyen ven. CHI flash rollback neu can.
+   Truoc rollback vat ly set mat Lonely Cat 273.
+   Sau rollback KHONG flash lai 9.4.5 duoc (version thap hon).
+3. Installer loader/apps Windows (KHONG v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v945.zip
+   192,554 B  SHA-256 f7a8957244c7391496343a7139aa778a7de8481b4fd7b1ce754e6a555a08c716
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage/Vibration-Lab,
+   zip CRC + hash tung app da verify trong build.
+Duong flash vat ly: v9.4.4 -> 9.4.5 -> rollback neu can.
+fwkit verify ca 2 package: ok (build manifest).
+
+Thay doi v9.4.5 (quyet dinh Thanh 2026-12-10):
+1. Menu background CO DINH tram xang dem (115_6_8xe4.jpg) LUON LUON:
+   khong snapshot theo mat dong ho, khong gau fallback. Snapshot
+   provenance pause_stub cmp view16 -> cmp 255, token khong bao gio
+   ALLOW, gate luon lay deeos_bg.bin (tram xang crop tron 466 canopy/
+   den/phan chieu, asset gan-raw vi cave darken x13/32 khi render;
+   mean menu 23.9, chu trang doc ro). Emu: menu tu mat dong ho,
+   menu sau workout x3, menu rearm, menu sau music/settings deu
+   cung anh tram xang; 3 capture menu-before-workout /
+   menu-after-app-1 / menu-rearm trung hash tuyet doi
+   675d1bf0b328b5863009a661ba8fa4998f6db338e83e0ee3ee782b9828e495ab.
+   Corr vs gas-dark 0.369, vs workout-app 0.046 (khong ghost).
+   Mat dong ho van 4 nen rieng 273-276.
+   Weather: code live weather tren mat + strip duoi menu giu nguyen
+   tu 9.4.4; strip neu co se nam tren phan chieu duoi cung cua nen
+   tram xang. Lan emu nay BLE phase timeout nen weather/carousel/
+   notify dai chua re-proven rieng tren 9.4.5 (parity payload res/
+   fonts/sdfs_k byte-identical 9.4.4, dial table 273-276 assert).
+2. Rung 5 muc giu nguyen de tiet kiem pin (Tat/Nhe 89/Vua 140/
+   Manh 191/Rat manh 255), preview Tick 1 pulse 30ms (pattern9
+   120->30ms, theo test Vibration Lab Strength40/Freq31/Tick/30ms
+   cua Thanh). Emu UART: moi buoc dung 1 PWM set, stop 31ms,
+   Tat 0 set, confirm Nhe + persistence qua reboot OK.
+   Freq 31Hz khong patch rieng (pattern Tick stock).
+3. Giu nguyen: carousel 4 mat khong vuong, player nhac tron nen
+   nui, OTA English-only "Updating...", About "DeeOS 9.4.5 /
+   rebuild tu 1.0.0.73-wp2.14", reset boot thang mat tieng Viet
+   (parity 9.4.4; reset xoa loader/apps, chay installer cai lai).
+Out of scope: safe mode tuong lai, transparent vuot xuong/vuot len.
+
+Gate emulator that (khong mock):
+  hidden_files/v945/gate-v945-20261209-171940 VERDICT PASS
+  v9.4.4 -> OTA 9.4.5 accepted a041=01 served 12,470,099B, install
+  app hash khop, boot sach splash 31, notify tieng Viet ACK,
+  assertions=0, khong safe mode/hard fault, OTA frames 142.
+  Anh OTA that files/v945-emu-ota-updating.png: 46% "Updating..."
+  (man do firmware 9.4.4 dang chay ve, da English).
+  -> OTA rollback v9.4.1 accepted a041=01 served 12,278,486B, boot
+  sach splash 30, notify ACK, assertions=0, OTA frames 146.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+Emu UI: hidden_files/v945/emu-ui-v945-20261209-170644 +
+  emu-ui-summary.json, assertions=0, boots 3, khong safe mode/
+  hard fault. Anh that files/v945-emu-*.png (menu-fixed-gas,
+  menu-after-app-exit, haptic-roller, music-player, about, ota).
+Chua proven: cam nhan rung 30ms may that, weather live + carousel
++ notification dai re-run tren 9.4.5 (BLE timeout lan nay),
+reset-state BLE pair loader (nhu 9.4.3/9.4.4), gioi han notify
+>254B drop / Gadgetbridge cap ~128B / emoji ngoai 512 glyph box.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang; set Lonely Cat truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash c9150cbf...ba4c4ba
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v945-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v945-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v945-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v945-EMULATOR-ONLY.bin -v
+Flash xong: giai nen deeos-loader-installer-windows-v945.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can (set Lonely Cat truoc):
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v941stable-for-v945-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that.

@@ -1,0 +1,74 @@
+DeeOS 9.4.11 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Nen: 9.4.10 (fix thong bao dai, Thanh CHUA flash 9.4.10) + full emoji
+don le mau. Duong flash: 9.4.9 stable -> 9.4.11 -> rollback 9.4.9 neu can.
+Khong can flash 9.4.10 truoc.
+
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.11:
+   JX402_V1.0.0.73.vi-ui-slim-v9411-EMULATOR-ONLY.bin
+   12,945,992 B  SHA-256 c5cad62aebf2c6b78c0f1a3b70b6c4537178a2e7d3b17f9dd3b9aa1e63e706fb
+   versions res 0x64 / fonts 0x55 / res_e 33 / sdfs_k 0x38
+2. Rollback ve DeeOS v9.4.9 stable:
+   JX402_V1.0.0.73.rollback-v949stable-for-v9411-EMULATOR-ONLY.bin
+   12,615,752 B  SHA-256 bd257f5785e200980b8c3d01518b547fb79da571cdc347c0b7dd59e65376e98a
+   versions res 0x65 / fonts 0x56 / res_e 34 / sdfs_k 0x39 (cao hon 9.4.11)
+   Payload byte-identical 9.4.9, label "DeeOS 9.4.9".
+   CHI flash rollback neu can. Sau rollback KHONG flash lai 9.4.11
+   duoc (version thap hon) - phai build ban moi version cao hon.
+3. Installer loader/apps Windows (KHONG Vibration Lab/v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v9411.zip
+   181,192 B  SHA-256 04968a37b5249ffc8b54bd70f39a5ae4d7546332d59a5c6cc74683f91ff2b50a
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage (5 app).
+
+Emoji: 1024 -> 1413 glyph mau don le (+389), gom U+1F4A2 anger
+symbol, vong tron/vuong mau 1F7E0-1F7EB/1F7F0, 2328/23CF/26A7.
+1024 glyph cu byte-identical. fonts raw 4,569,024 -> 5,625,536 B
+(< 12MiB). Nguon Noto Color Emoji 2.047. Khong co/skin-tone/gia
+dinh/ZWJ/keycap sequence (degrade nhu cu, emoji goc van hien).
+Anh render offline: v9411-emoji-font-render-offline.png
+(render tu file font, KHONG phai anh emulator).
+
+Giu nguyen tu 9.4.10: fix thong bao dai (popup capture <=254B,
+crown/touch scroll, timeout 20s, detail scroll), tieng Viet full
+dau, rung 1 nhip Tick 30ms, menu tram xang, nhac nen den duong.
+App chi doi label + version table vs 9.4.10 (assert trong build);
+res/res_e/sdfs_k byte-identical 9.4.10.
+
+Gate emulator: hidden_files/v9411/gate-v9411-20261217-012911
+VERDICT PASS: 9.4.9 -> OTA 9.4.11 accepted a041=01, boot sach,
+notify tieng Viet ACK, assertions=0, hard_fault=false;
+rollback 9.4.9 accepted, boot sach, ACK, assertions=0.
+Caveat nand_all_match=false TEMP tail nhu moi gate.
+Anh OTA: v9411-emu-ota-updating.png
+Emoji pixel khong chung minh duoc tren QEMU (MMIO mau chua
+implement, nhu 9.4.9) - test may that sau flash: gui notify
+chua anger symbol + lua + vong mau, chup popup.
+Nothing X co the cap ~128B phia phone (nhu notes 9.4.10).
+
+Checklist truoc flash:
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai (khong mo Nothing X)
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256
+[ ] Rollback san sang
+[ ] Chi flash khi Thanh duyet dung hash c5cad62a...e63e706fb
+
+Cmd Windows (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v9411-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v949stable-for-v9411-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v9411-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v9411-EMULATOR-ONLY.bin -v
+Flash xong: test emoji anger/lua + thong bao dai 200 ky tu qua
+Nothing X. Chi chay installer neu Custom Apps trong.
+Rollback neu can:
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v949stable-for-v9411-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua loi firmware/UI; khong sua mat nguon giua
+ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that, dac biet emoji pixel + cap Nothing X.
+Scripts: hidden_files/v9411/build_v9411.py + gate_v9411.py
+Manifest: hidden_files/v9411/v9411-manifest.json

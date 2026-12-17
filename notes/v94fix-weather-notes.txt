@@ -1,0 +1,127 @@
+DeeOS v9.4fix weather pill face-only — EMULATOR/OFFLINE ONLY, not flashed, no watch contact
+Date: 2026-12-08. Virtual OTA/rollback gate PASS (below). Flash decision is the user's.
+
+Bug fixed
+- v9.4 pill (340x46 at 63,382) was hooked into BOTH watchface and menu
+  (applist), overlapping the bottom menu row. User rejected this.
+
+Deliverables
+- Candidate JX402_V1.0.0.73.vi-ui-slim-v94fix-EMULATOR-ONLY.bin
+  10,427,464 B  SHA-256 17556f7dc94e46c903cbcded6a59c953acbb6447634167458fffeae719255f39
+  app SHA-256 a248542189cf8ef614e437909c7a04b1e6c9aee223664b9678c4a8f4e2cf86a3
+  app.bin 2,510,280 B (NOR app partition 3,452,928 B, headroom 942,648 B)
+  fwkit verify OK; inner TEMP + outer CRCs verified in builder.
+- Rollback JX402_V1.0.0.73.stock-rollback-v94fix-EMULATOR-ONLY.bin
+  56,903,752 B  SHA-256 2cd95e878c35b48ceef9af918e3e670558b879df3d83f15f5f377ff07e7c485a
+  (byte-identical stock rollback-v92/v94; every DATA version strictly higher)
+- v9.4 candidate untouched: 10823a1f85b34acadf5c4c97805164f4f63ca7a18d07df276f5406e653b290cd
+- Base v9.2 unchanged: 90eb9f29f1e9e21a39412f49740af73447446774ff0d17a8e3b08e07f228d00a
+- Builder hidden_files/v94fix/build_v94fix.py; manifest
+  hidden_files/v94fix/v94fix-manifest.json; scenario
+  hidden_files/v94fix/emu_v94fix.py; gate hidden_files/v94fix/gate_v94fix.py,
+  run gate-v94fix-20261208-155142 (first gate run 152056 was killed by a VM
+  restart at 94.7% of rollback OTA after candidate phase passed; rerun PASS).
+
+What changed vs v9.4 (everything else identical: real weather struct
+0x3800b810 cond+0xc/temp+0x10/city+0x158, live city/temp/icon, offline
+last values, placeholder "Chưa có dữ liệu", 1s change-only timer,
+DELETE callback frees timer/font/state)
+1. Menu pill hook REMOVED. Applist bl lv_obj_align @0x1005efce is
+   byte-stock in the final app (asserted); menu_hook code deleted from
+   the overlay. No pill object is ever created in the menu.
+2. Snapshot-baked pill erased. The v9.2 menu backdrop is a blurred copy
+   of the face surface, which contains the pill pixels, so removing the
+   menu hook alone would still show a baked pill behind the bottom row.
+   The cave-A call to the v9.2 backdrop fill helper (0x10259e96, call
+   site 0x10224a3c) is redirected to an overlay wrapper that calls the
+   helper unchanged and, ONLY when it returns 1 (snapshot taken;
+   2=fallback background, 0=fail), row-copies backdrop row y=374 over
+   the pill rect x58..407, y378..431 before the backdrop is darkened.
+   Fallback backgrounds are untouched. Side effect: opening the menu
+   from a non-face view also row-copies that backdrop band (cosmetic).
+3. Focus guard. Pill remains parented to the face root, but the 1s
+   timer walks the view list ([0x380439b4], descriptor id at node+4 ->
+   +0x10, focused byte node+0x15) and only unhides + move-to-front when
+   view 16 (watchface) is focused; otherwise it sets LV_OBJ_FLAG_HIDDEN
+   and skips move-to-front, so the pill cannot surface over the
+   notification popup or quick settings (view 1) while the face is
+   defocused. Return to face unhides within 1 timer tick.
+
+Versions (same correct app-only handling as v9.4 vs v9.2)
+- Only TEMP.bin payload changes vs v9.2 (asserted by partition hashes).
+- TEMP version stays sentinel 0xfefefefe (always pulled, so it also
+  installs over v9.4 by the same mechanism; gate base was v9.2);
+  DATA versions unchanged: res 0x4c, fonts 0x3d, res_e 9, sdfs_k 0x20;
+  app version table identical to v9.2/v9.4.
+- Rollback DATA versions strictly higher: res 0x4d, fonts 0x3e,
+  res_e 10, sdfs_k 0x21.
+
+Emulator evidence (real QEMU captures, no mock/composite)
+- Full scenario emu-v94fix-full-20261208-151143: boots=1, assertions=0,
+  no safemode, weather_data_rsp outLen=199 x2, view18 deleted x4,
+  view1 (QS) focus x3. Placeholder face pill -> inject sunny 28 Đắk Lắk
+  -> face pill "Đắk Lắk 28 độ C" -> crown menu NO pill (snapshot
+  backdrop, bottom Heart Rate row clean) -> crown-rotate scroll
+  (r -80 x3) scrolled menu NO pill -> close, face sunny pill -> reopen,
+  inject rain 26 Hồ Chí Minh WHILE MENU OPEN -> menu still NO pill ->
+  close, face pill updated rain icon + "Hồ Chí Minh 26 độ C" ->
+  notification popup (synthetic BLE, ACK 0x65/0x3) NO pill after >2
+  timer ticks -> dismiss, face pill back -> quick settings swipe-down
+  (t events, view 1 focus verified) NO pill after >2 ticks -> swipe up,
+  face pill back -> BLE disconnect, offline face keeps last values ->
+  2 menu cycles clean (menu NO pill / face pill each).
+  Pill-rect pixel metric (fraction of pill colour #0B141C in rect
+  interior): face 0.75-0.82, menu 0.002, crown-scroll 0.003,
+  notification 0.0, quick settings 0.0008.
+  Captures: v94fix-emulator-contact-sheet.png, v94fix-face-sunny-daklak.png,
+  v94fix-menu-no-pill.png, v94fix-menu-crownscroll-no-pill.png,
+  v94fix-notification-no-pill.png, v94fix-quick-settings-no-pill.png.
+  Note: the face capture right after inject catches the stock "Paired"
+  popup (also in v9.4 runs); sunny face pill is proven by the
+  after-menu-close capture in the same run.
+- 4 backgrounds (fallback-trigger base + deeos_bg.bin swapped, v94fix
+  overlay; packages hidden_files/v94fix/v94fix-bg-*-EMULATOR-ONLY.bin):
+  emu-v94fix-bg-{lonely-cat,bears,glass-star,money}-*, all boots=1,
+  assertions=0, no safemode, weather_rsp=1, view18 deleted x2.
+  Face pill readable (metric 0.78) and menu NO pill on every one
+  (menu metric 0.0 / 0.0009 / 0.0512 glass-star bg colour itself /
+  0.0103; bright-pixel fraction 0.0 on all four menus).
+  Captures: v94fix-bg4-emulator-contact-sheet.png,
+  v94fix-face-bg-{lonely-cat,bears,glass-star,money}.png,
+  v94fix-menu-bg-{lonely-cat,bears,glass-star,money}-no-pill.png.
+  Notes: the background slot is the menu backdrop, so the face itself is
+  the same stock face in all four runs (pill readable on it); the faint
+  "Đắk Lắk" ghost at the bottom of the lonely-cat menu is text baked
+  into that background asset itself, not the pill.
+- QEMU garbles stock face textures (known, also stock); pill/text/icon
+  and menu rows render cleanly in every capture.
+
+Virtual OTA / rollback gate PASS (gate-v94fix-20261208-155142)
+- v9.2 -> v94fix: OTA accepted a041=01, END sent, served 3,055,464 B,
+  snapshot OK, boots=2; modeled install app hash == candidate app hash;
+  boot OK, no safemode, assertions=0, no hard fault, splash 81 frames,
+  notification ACK reply received.
+- v94fix -> rollback: OTA accepted a041=01, END sent, served
+  57,099,573 B, snapshot OK, boots=2; modeled install app hash ==
+  rollback app hash; boot OK, no safemode, assertions=0, splash
+  24 frames (stock logo), notification ACK reply received.
+- Rollback modeled install hit the known NAND stale-TEMP-tail issue
+  (2,352,948 stale bytes); gate truncated TEMP to manifest
+  file_size=1,317,068 and re-installed (v91/v92/v94 precedent).
+- nand_all_match=false in both phases is the known padding-block
+  behaviour (also in passing v91/v92/v94 gates), not a verdict criterion.
+
+Limitations / before any hardware step (flash still user's decision)
+1. Emulator only. Hardware unknowns carried from v9.4: DE/GPU reading
+   icon pixels from NOR rodata, font24M open cost per face create,
+   pill over AOD/face-refresh paths, crown-scroll smoothness, GUI-heap
+   headroom with heavy faces, snapshot backdrop cache coherency.
+   New in v94fix: focus-guard view-list walk and snapshot row-copy
+   erase are emulator-proven only; both are small, bounded, and run in
+   ui_service context, but unproven on hardware.
+2. Pill still at y=382 on the face: overlaps face bottom complications
+   by design (unchanged from v9.4); menu overlap is fixed.
+3. No reboot persistence (RAM-only struct, placeholder after reboot);
+   city cap 32 B UTF-8, long names clip; "độ C" not "°C" (no glyph).
+4. Power-loss mid-NAND-write / recovery limits unchanged; safe mode
+   still planned v9.5.

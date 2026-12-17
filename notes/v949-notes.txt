@@ -1,0 +1,132 @@
+DeeOS 9.4.9 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.9:
+   JX402_V1.0.0.73.vi-ui-slim-v949-EMULATOR-ONLY.bin
+   12,615,752 B  SHA-256 50e2f2ad63a9a41b987e967150ce5c701778cfde2619ff8d52f3bc9b6647708e
+   versions res 0x60 / fonts 0x51 / res_e 29 / sdfs_k 0x34
+   (cao hon 9.4.8 0x5e/0x4f/27/0x32)
+2. Rollback ve DeeOS v9.4.8 stable (ban Thanh flash "ngon" 2026-12-11):
+   JX402_V1.0.0.73.rollback-v948stable-for-v949-EMULATOR-ONLY.bin
+   12,128,328 B  SHA-256 140a3ae596970a9799251bea55547e1fbcfc835c18af1f1e88cd0ed6557fd394
+   versions res 0x61 / fonts 0x52 / res_e 30 / sdfs_k 0x35 (cao hon 9.4.9)
+   Payload byte-identical ban 9.4.8 da flash, label "DeeOS 9.4.8".
+   CHI flash rollback neu can. Sau rollback KHONG flash lai 9.4.9
+   duoc (version thap hon) - phai build ban moi version cao hon.
+3. Installer loader/apps Windows (KHONG Vibration Lab/v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v949.zip
+   181,168 B  SHA-256 c50e43d8483dcace1d0e26276d54a6b4d1d97e77d1867505185f8380a8723e2c
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage (5 app),
+   zip CRC + hash tung app da verify trong build.
+Duong flash vat ly: v9.4.8 -> 9.4.9 -> rollback 9.4.8 neu can.
+Scripts: hidden_files/v949/build_v949.py + gate_v949.py + emu_v949_ui.py
++ emu_gate_state_test.py / emu_gate_state_emoji.py (bang chung emu).
+Manifest: hidden_files/v949/v949-manifest.json (512 codepoint moi).
+
+Thay doi: sua loi o vuong "Em []" + mo rong emoji 512 -> 1024.
+Nguyen nhan goc: stock chi route emoji khi codepoint > 0x1F2FF nen
+223/512 glyph co san khong bao gio dung duoc (BMP tim/sao/cafe/
+dau tick...), cong them emoji pho bien thieu han (thumbs-down, 100,
+pizza, qua, ten lua, xe, nhac, dien thoai, gio hang, hop, xe tai,
+tien bay, hoa don, mat cuoi...).
+Patch app: helper is_emoji(cp trong r12, tra flags HI=yes/LS=no,
+giu r0-r11) append overlay tai 0x10263068 (256B, code 224B), 6
+trampoline thay 6 diem cmp stock: alloc 0x1005b204, draw
+0x10058c08, bitmap 0x10185918, dsc 0x101859b8, img 0x10185b12,
+break 0x1013b68e. Helper: cp > 0x1F2FF -> yes; cp < 0x203C -> no;
+con lai binary search bang emoji da mo (global 0x380436f8,
+opened +0x48==1, entries +0x30, count +0x34, stride 16).
+Trampoline push.w/pop.w {r12, lr} quanh helper - BAT BUOC: ban
+dau khong giu lr/r12 lam notify popup treo trong gate emu
+(ACK fail ca noi dung tieng Viet thuong), giu xong ACK 0.066s.
+Phase2 KHONG lam: 0x10072540/0x100725a0 la lv_label_set_long_mode,
+0x100d4e8e la hook capture notify tu v9.4.2 - khong phai diem
+emoji-enable/strip nhu du doan, patch vao la sai.
+Font: emoji28.font 512 -> 1024 glyph, 512 glyph cu byte-identical,
+them 512 tu NotoColorEmoji (uu tien thieu pho bien/thuong mai/
+van chuyen/mat cuoi truoc, roi theo range; loai skin tone/ZWJ/
+VS16/regional indicator moi). fonts.bin chi thay emoji28, cac
+entry khac identical, raw 3,178,432 -> 4,569,024 B (< 12MiB).
+Anh render offline 30 glyph: files/v949-emoji-font-render-offline.png
+(render tu file font, KHONG phai anh emulator).
+
+Giu nguyen 9.4.8: tieng Viet day du dau, rung 1 nhip Tick 30ms moi
+rung thuong (pattern table assert trong build; ngoai le pat3
+alarm/cuoc goi/find-watch, pat5 SETMOTOR), menu tram xang dem,
+nhac nen den duong, carousel 4 mat, OTA English. Payload res/
+res_e/sdfs_k byte-identical 9.4.8 (assert trong build).
+Label About: "DeeOS 9.4.9 / rebuild tu 1.0.0.73-wp2.14".
+
+Gate emulator that (khong mock):
+  hidden_files/v949/gate-v949-20261211-091714 VERDICT PASS
+  v9.4.8 -> OTA 9.4.9 accepted a041=01 served 12,691,157B, install
+  app hash khop, boot sach splash 31, notify ACK 0.066s,
+  assertions=0, khong safe mode/hard fault, OTA frames 145.
+  Anh OTA that files/v949-emu-ota-updating.png "Updating..."
+  -> OTA rollback 9.4.8 accepted a041=01 served 12,254,123B, boot
+  sach splash 32, notify ACK 0.071s, assertions=0, frames 152.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+
+Emu notify that (gate-state, ban candidate cuoi):
+  Noi dung tieng Viet stock: ACK, popup/list/detail chup that:
+  files/v949-emu-notify-popup.png / -list.png / -detail.png,
+  rung notify dung 1 set duty191 stop sau 30ms (1 nhip).
+  NOI DUNG EMOJI: popup treo trong emulator ca tren 9.4.9 LAN
+  rollback 9.4.8 stock. ROOT CAUSE da chung minh 2026-12-11:
+  QEMU tu dung CPU khi firmware ghi MMIO chua implement
+  0x4006c020 luc composite glyph emoji mau (qemu.log moi lan,
+  ke ca body chi 1 emoji lua 17B tren ca 2 ban; tieng Viet
+  132B ACK binh thuong). Patch QEMU bo qua MMIO la (1 byte,
+  ban copy rieng) thi ACK het + popup layout dung, chi thieu
+  pixel glyph vi accelerator bi bo qua. Chi tiet:
+  hidden_files/v949/emu-emoji-rootcause.md. Day la gioi han
+  emulator, KHONG phai loi patch - nhung nghia la emoji render
+  chua duoc chung
+  minh bang anh emulator, chi co: helper binary-search mo phong
+  offline dung, 512 glyph moi non-blank + render offline dung,
+  font/table sorted/unique, gate PASS. Test may that sau flash:
+  gui notify "Em tim sao gio hang ten lua" + body tick/cafe/pizza/
+  thumbs-down, chup popup + list.
+Emu UI that (power mode): files/v949-emu-about.png (DeeOS 9.4.9),
+-menu-fixed-gas.png, -music-player.png (nen den duong, chu ro),
+-power-msgbox.png (1 set duty191). Haptic roller nav khong vao
+duoc trong lan chay nay (sets=0) - rung 1 nhip dua vao pattern
+assert + PWM notify/power o tren.
+
+Gioi han con lai (degrade, khong treo):
+- Co quoc gia (regional indicator pair): khong co glyph co,
+  hien 2 ky tu RI rieng le dang o vuong/space.
+- Chuoi ZWJ (gia dinh, nghe nghiep...): cac thanh phan hien rieng.
+- Keycap (1 + VS16 + U+20E3): so hien, dau keycap degrade.
+- Skin tone modifier: route emoji nhung khong co glyph -> degrade,
+  emoji goc van hien.
+- VS16 sau emoji BMP: degrade nhu tren, emoji goc van hien.
+- Emoji astral ngoai 1024 glyph: route emoji, thieu glyph degrade.
+- Ky tu BMP < 0x203C hoac khong co trong font: font chu tofu nhu cu.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai (khong mo Nothing X)
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang
+[ ] Chi flash khi Thanh duyet dung hash 50e2f2ad...b6647708e
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v949-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v948stable-for-v949-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v949-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v949-EMULATOR-ONLY.bin -v
+Flash xong: test notify emoji (tren), chi chay installer neu Custom
+Apps trong: giai nen deeos-loader-installer-windows-v949.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can:
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v948stable-for-v949-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that, dac biet emoji popup chua co anh emulator.

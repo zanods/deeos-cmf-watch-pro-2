@@ -1,0 +1,104 @@
+DeeOS 9.4.4 / 9.4.4B rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.4 (rung 5 muc fix single-pulse):
+   JX402_V1.0.0.73.vi-ui-slim-v944-EMULATOR-ONLY.bin
+   12,299,336 B  SHA-256 ae5c279ee802d8e243e2fc24ef01166ef54cb335e9ab36152a83d979d3286ae6
+   versions res 0x55 / fonts 0x46 / res_e 18 / sdfs_k 0x29
+2. Firmware v9.4.4B (rung STOCK, khong setting 5 muc; du phong neu 9.4.4
+   rung con bug tren may that):
+   JX402_V1.0.0.73.vi-ui-slim-v944B-EMULATOR-ONLY.bin
+   12,299,336 B  SHA-256 6a78203a58a0a513e6a8718f936ceabc7a476d57ed53c6eeea1f003f4e5c76ca
+   versions res 0x56 / fonts 0x47 / res_e 19 / sdfs_k 0x2a (cao hon 9.4.4)
+   About: "DeeOS 9.4.4B / rebuild tu 1.0.0.73-wp2.14"
+3. Rollback ve DeeOS v9.4.1 stable:
+   JX402_V1.0.0.73.rollback-v941stable-for-v944-EMULATOR-ONLY.bin
+   12,089,928 B  SHA-256 981695a0be044e3873ee840c0170747c4af8a056a4bc3c0becaa82c24fa64ac6
+   versions res 0x57 / fonts 0x48 / res_e 20 / sdfs_k 0x2b (cao hon 9.4.4B)
+   Payload v9.4.1 nguyen ven; app chi khac vtable+ACTH+bang OTA English.
+   CHI flash rollback neu can. Truoc rollback vat ly set mat Lonely Cat 273.
+   Sau rollback KHONG flash lai 9.4.4/9.4.4B duoc (version thap hon).
+4. Installer loader/apps Windows (KHONG v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v944.zip
+   192,562 B  SHA-256 5a85196e96bb89ee224e5278e565bad7f24b840f1d03e25e9de82cbb4ce2c70e
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage/Vibration-Lab,
+   zip CRC + hash tung app da verify.
+Duong flash vat ly: v9.4.3 -> 9.4.4 -> (neu rung bug) 9.4.4B -> rollback.
+fwkit verify ca 3 package: ok.
+
+Fix v9.4.4 (feedback may that v9.4.3):
+1. OTA English-only: bang OTA 22 ngon ngu trong app (record 2 = Hindi
+   stock, UI chinh alias tieng Viet nen OTA lookup ra Hindi). Tat ca
+   22 record tro ve English, "Updating...". LUU Y: luc flash 9.4.4 tu
+   9.4.3 man hinh van Hindi (firmware dang chay ve man OTA); tu lan
+   OTA sau (9.4.4 -> 9.4.4B/rollback) moi hien "Updating...".
+   Gate chup frame OTA that: phase 9.4.4->9.4.4B 42% "Updating...",
+   phase 9.4.4B->rollback 40% "Updating..." (files/v944-emu-ota-updating.png).
+2. Snapshot glitch: menu capture lai framebuffer moi lan mo, buffer tai
+   che chua frame app cu khi thoat app -> ghost. Fix provenance token:
+   chi snapshot transparent khi pause tu watchface (view16); thoat app
+   ve menu dung nen gau fallback, khong bao gio dung frame app.
+   Emu: workout->menu x3 bears corr 0.619/MAD 9.08 vs workout 0.074-0.086;
+   control v9.4.3 ghost ro (corr workout 0.225). Watchface->menu van
+   transparent, weather live duoi menu. Music->menu bears. QS sach.
+   Settings->menu truc tiep chua isolate duoc (exit qua list).
+3. Rung (chi 9.4.4): preview 1 pulse 120ms duy nhat moi muc, duty
+   255/191/140/89/0, crown tick bi chan khi o man Xuc giac, dedupe
+   cung muc <400ms. Ban guard dau crash (LR clobber) da bat o emu va
+   fix ISR-safe (doc curr_tick tho, khong goi kernel). Emu: menuscroll
+   assertions=0; roller tung buoc dung 1 PWM set, stop 120-121ms,
+   ladder 255/191/140/89/Tat, confirm + persistence qua reboot OK.
+   9.4.4B: rung stock Standard/Strong/Off, assertions=0.
+4. Parity: carousel 4 mat 273-276 tron, player nhac tron nen nui,
+   About 9.4.4 / 9.4.4B dung, weather live Dak Lak 28 -> Ho Chi Minh
+   mua 26 hien duoi menu transparent, reset boot thang mat dong ho
+   (view16, khong Nothing X), loader+apps cai lai Custom Apps mo duoc
+   (paired-state; reset-state BLE pair trong harness van loi nhu v943,
+   chua proven rieng duong do).
+5. Notification dai: body 193B ShopeeFood ACK x2, assertions=0; anh
+   popup bi man Paired che trong harness nhu v943 -> text full chua
+   proven visual. Gioi han cung: >254B drop, Gadgetbridge cap ~128B,
+   emoji ngoai 512 glyph box, list/detail 181B.
+Out of scope: safe mode v9.5, transparent vuot xuong/vuot len.
+
+Gate emulator that (khong mock):
+  hidden_files/v944/gate-v944-20261209-144517 VERDICT PASS
+  v9.4.3 -> OTA 9.4.4 accepted a041=01 served 12,389,773B, install app
+  hash khop, boot sach, notify ACK, assertions=0, splash 31, OTA frames 149
+  -> OTA 9.4.4B accepted served 12,467,617B, boot sach, assertions=0,
+  splash 32, OTA frames 142
+  -> OTA rollback v9.4.1 accepted served 12,208,138B, boot sach,
+  assertions=0, splash 32, OTA frames 146.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+Emu UI: hidden_files/v944/emu-ui-summary.json +
+  emu-haptics-v2-summary.json. Anh that files/v944-emu-*.png,
+  v944b-emu-about.png.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai
+[ ] Copy ca 3 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang; set Lonely Cat truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash ae5c279e...86ae6 (9.4.4)
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v944-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v944B-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v944-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v944-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v944-EMULATOR-ONLY.bin -v
+Neu 9.4.4 rung van bug tren may that, flash tiep 9.4.4B (man OTA luc nay
+da "Updating..."):
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v944B-EMULATOR-ONLY.bin -v
+Flash xong: giai nen deeos-loader-installer-windows-v944.zip, PowerShell
+trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon giua
+ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay test may
+that: cam nhan rung 120ms tung muc, snapshot thoat app tren man that,
+notification full-text.

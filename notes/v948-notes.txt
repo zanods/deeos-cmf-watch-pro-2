@@ -1,0 +1,97 @@
+DeeOS 9.4.8 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.8:
+   JX402_V1.0.0.73.vi-ui-slim-v948-EMULATOR-ONLY.bin
+   12,128,328 B  SHA-256 d1285b20251b0ae07065eedd2af4efeb0a3d97a6b1c35c4ee68cee72b07fb0cd
+   versions res 0x5e / fonts 0x4f / res_e 27 / sdfs_k 0x32
+   (cao hon 9.4.7 0x5c/0x4d/25/0x30 va rollback-for-947 0x5d/0x4e/26/0x31)
+   App diff vs 9.4.7 dung 9 byte: label + vtable + ACTH.
+   fonts/sdfs_k payload byte-identical 9.4.7.
+2. Rollback ve DeeOS v9.4.1 stable:
+   JX402_V1.0.0.73.rollback-v941stable-for-v948-EMULATOR-ONLY.bin
+   12,090,440 B  SHA-256 8c2a3b55fe57d28ddea6be424076a4a095353cc6ab91b9a360da650bee2cb55f
+   versions res 0x5f / fonts 0x50 / res_e 28 / sdfs_k 0x33 (cao hon 9.4.8)
+   Payload v9.4.1 nguyen ven. CHI flash rollback neu can.
+   Truoc rollback vat ly set mat Lonely Cat 273.
+   Sau rollback KHONG flash lai 9.4.8 duoc (version thap hon).
+3. Installer loader/apps Windows (KHONG Vibration Lab/v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v948.zip
+   181,169 B  SHA-256 1056d6a640c729dd882ae2e71b66afa6165624886996761792f7778ab04201b0
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage (5 app),
+   zip CRC + hash tung app da verify trong build.
+Duong flash vat ly: v9.4.7 -> 9.4.8 -> rollback neu can.
+(Neu may dang o 9.4.6 chua len 9.4.7: flash thang 9.4.8 van duoc,
+version cao hon, rung 1 nhip cua 9.4.7 co san trong 9.4.8.)
+Scripts: hidden_files/v948/build_v948.py + gate_v948.py + emu_v948_ui.py.
+
+Thay doi duy nhat: nen nhac den duong dem.
+Nen nui tuyet cu qua sang, chu trang "Mat Ket Noi" chim tren may that.
+Lineage: nen nhac nui tuyet vao tu v9.4.3, giu nguyen qua
+9.4.4/9.4.5/9.4.6/9.4.7 (Thanh thay ro o ban 9.4.5 dang dung).
+Anh moi Thanh chon 2026-12-11: workspace/user/files/12632_28_2tw3.jpg
+(736x1472). Crop vuong y140..876 -> 466x466: vung chu tren troi toi,
+dau den ngay duoi nut play, cot den ben phai nut volume.
+Scrim toi tren/duoi nhe. Do vung chu (x90..376,y40..145):
+mean luminance 29.4, p95 34, max 36 (thang 0-255) -> chu trang noi ro.
+Thay ca 3 be mat nhac:
+  - res_e music_bg.bin raw565 466 (player full tron)
+  - res PIC320 card widget 344x166 JPEG 4:2:0 (crop y260..615)
+  - res PIC2031-2039 icon player: lay icon stock v9.4.2 (goc den)
+    bake lai goc theo nen den duong, glyph/vong tron nguyen ven.
+Anh nen: files/v948-music-bg-466.png.
+
+Giu nguyen toan bo 9.4.7: rung 1 nhip Tick 30ms moi rung thuong
+(pattern 0,1,2,4,6,7,8,9; ngoai le pat3 alarm/cuoc goi/find-watch,
+pat5 SETMOTOR), menu co dinh tram xang dem, rung 5 muc, carousel
+4 mat 273-276, OTA English. Pattern table da assert trong build.
+Label About: "DeeOS 9.4.8 / rebuild tu 1.0.0.73-wp2.14".
+
+Gate emulator that (khong mock):
+  hidden_files/v948/gate-v948-20261210-170645 VERDICT PASS
+  v9.4.7 -> OTA 9.4.8 accepted a041=01 served 12,207,215B, install
+  app hash khop, boot sach splash 28, notify ACK, assertions=0,
+  khong safe mode/hard fault, OTA frames 154.
+  Anh OTA that files/v948-emu-ota-updating.png: 46% "Updating..."
+  -> OTA rollback v9.4.1 accepted a041=01 served 12,184,777B, boot
+  sach splash 31, notify ACK, assertions=0, OTA frames 153.
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+
+Emu UI that (power mode, assertions=0, khong safe mode/hard fault):
+  hidden_files/v948/emu-ui-v948-power-20261210-172951
+  Player nhac: files/v948-emu-music-player.png - nen den duong,
+  chu trang doc ro (trang thai chua ket noi nhac tu dien thoai).
+  Menu tram xang trung hash 9.4.5/9.4.6/9.4.7. About 9.4.8.
+  Haptic roller 5 muc: dung 1 set/buoc stop 31ms, Tat 0 set.
+  Power long-press: 1 set duty191, ordered stop 54ms emu
+  (emu shake-path stop cham hon danh nghia 30ms nhu cac ban truoc).
+Chua proven: cam nhan may that, player trang thai dang phat nhac
+(can nhac tu dien thoai, emu chi chup trang thai chua ket noi),
+weather live re-run, gioi han notify >254B/Gadgetbridge ~128B.
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang; set Lonely Cat 273 truoc neu rollback
+[ ] Chi flash khi Thanh duyet dung hash d1285b20...b07fb0cd
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v948-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v941stable-for-v948-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v948-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v948-EMULATOR-ONLY.bin -v
+Flash xong chi chay installer neu Custom Apps trong (app song qua reset
+thi khoi): giai nen deeos-loader-installer-windows-v948.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can (set Lonely Cat 273 truoc):
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v941stable-for-v948-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that.

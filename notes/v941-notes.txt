@@ -1,0 +1,77 @@
+DeeOS v9.4.1 merged candidate — EMULATOR/OFFLINE ONLY, NOT FLASHED
+====================================================================
+
+Candidate : JX402_V1.0.0.73.vi-ui-slim-v941-EMULATOR-ONLY.bin
+  bytes 12,090,440
+  SHA-256 210c5aa65abc24dbafeeb246150e267bc1d58d21c91f2a0686208820ea2926df
+  app SHA-256 16031fe66a596ff46c497e02c61ae08eaa9bb417bb80590c944bc441a5f98e8a
+  XML versions res 0x4e / fonts 0x3f / res_e 11 / sdfs_k 0x22
+Rollback  : JX402_V1.0.0.73.rollback-v82stable-for-v941-EMULATOR-ONLY.bin
+  bytes 10,157,640
+  SHA-256 2bc670e657e2253e4e92da631bdcd6c207218517a6a6666526610cb19425d6e5
+  v8.2-fix payloads byte-identical, versions res 0x4f / fonts 0x40 / res_e 12 / sdfs_k 0x23
+Base state: rollback-v82stable-for-v94fix (res0x4d/fonts0x3e/res_e10/sdfs0x21)
+Manifest  : hidden_files/v941/v941-manifest.json
+
+What's merged
+- v9.4fix base: transparent snapshot menu, Vietnamese, FMC stub, notification
+  crown scroll, 512-glyph emoji.
+- Boot restored to v8.2fix exactly: logo.res/logo.sty transplanted byte-for-byte
+  + stock sequential callback pointer (90 frames, 432x432 @17,17, 33ms, ~2.97s).
+- 4 built-in faces in fonts.bin: local273 Lonely Cat, 274 DeeOS Bears,
+  275 Glass Star, 276 DeeOS Money. Dial table [273,274,275,276], wfguard patch.
+  No baked weather/city in any face.
+- Weather pill REMOVED. Integrated transparent overlay (340x36 @63,396,
+  bg_opa 0, no radius/border), white font24, 26px icon, format "city - temp độ",
+  live from weather struct, centered near bottom. Hidden in menu/notification/
+  quick settings (focus guard); snapshot backdrop erases weather band so menu
+  never shows baked weather text.
+- Saved-list merge hook: at boot prunes 277/280, appends missing 273-276
+  (cap 7), persists via WfmPara_Save + storage_write. Downloads/photo kept.
+  Side effects: 273-276 cannot be permanently unlisted (re-added next boot);
+  if saved list already has 7 other entries, faces that don't fit are skipped.
+- About > Version shows "DeeOS 9.4.1" (machine/BLE version strings untouched).
+
+QA (real QEMU emulator evidence, no mock)
+1. 4 backgrounds selectable — PASS (emu). Saved list explicit:
+   WFM GetList idx:0 cnt:4 list 273 274 275 276. Set-active 273/274/275/276
+   each OK, carousel preview captured for each face. Unlist to [273,274] then
+   reboot -> merge re-appended, WfmPara_Load cfgOk:1 count:4, list cnt4.
+   Physical selectability NOT claimed (no flash); merge hook is the mechanism,
+   emulator-proven only. BLE append alternative if needed: cmf_watch.py
+   wf-dials / wf-flash append per hidden_files/v95-4faces plan.
+2. Boot quality vs v8.2 — PASS by construction + emu splash captures
+   (v941-emu-boot-frames-contact.png). Same logo assets/callback as v8.2fix.
+3. Transparent menu — PASS. Snapshot backdrop over each of 4 faces captured,
+   no weather text/pill (v941-emu-menu-transparent-over-27x.png).
+4. Live integrated weather, no pill — PASS. Đắk Lắk sunny 28 -> Hồ Chí Minh
+   rain 26 (icon+city+temp change), offline keeps last values.
+5. Notification + quick settings no weather overlap — PASS (captures +
+   weather-band bright fraction 0.0).
+6. About DeeOS version — PASS. Settings > About > Version "DeeOS 9.4.1"
+   (v941-emu-settings-about-version-deeos-9.4.1.png).
+7. App Loader / Custom Apps — PARTIAL/FAIL in emulator. Custom Apps row is
+   first in menu, tap jumps view 18 -> 240, but "view 240 preload failed"
+   because loader.wp2app is not installed in emulator NAND. Loader/apps are a
+   separate BLE install (wp2apps install loader.wp2app), not in firmware.
+   On physical watch a previously installed loader persists in NAND across OTA.
+   Not proven open in this emulator run.
+8. Rollback version chain gate — PASS. Virtual OTA rollback-v82stable ->
+   candidate accepted, booted, notification ACK, GetList cnt4; candidate ->
+   new rollback accepted, booted, notification ACK, stock guard pruned
+   274-276 gracefully (WFM _Init cnt:1 list:273). No safemode/assert/hard fault.
+   Gate: hidden_files/v941/gate-v941-20261208-180410, VERDICT PASS.
+   Caution: set active face to 273 before any physical rollback; rollback with
+   active 274/275/276 was not tested (gate active was 273).
+
+Known emulator artifact: full-face background textures render garbled/purple
+in QEMU (also stock faces); carousel previews render clean. Judge backgrounds
+from carousel captures, weather/menu from face captures.
+
+Demo images in files/: v941-emu-contact-sheet.png, carousel-273..276,
+face-273..276, menu-transparent-over-273..276, weather-1/2/offline,
+notification, quick-settings, settings-1..3, settings-about(-version),
+custom-apps-row, boot-frames-contact, gate-candidate-home/notification.
+All real emulator captures; contact sheets labelled as such.
+
+Flash decision remains user's. Nothing was flashed.

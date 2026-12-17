@@ -1,0 +1,117 @@
+DeeOS 9.4.10 rebuild tu 1.0.0.73-wp2.14 - EMULATOR ONLY, CHUA FLASH
+============================================================================
+Bundle 1 the (flash chi khi Thanh duyet dung hash):
+1. Firmware v9.4.10:
+   JX402_V1.0.0.73.vi-ui-slim-v9410-EMULATOR-ONLY.bin
+   12,616,264 B  SHA-256 d74b1744c07f079b2be9deafb688d859eb7a04b96348cf5331e4423bc04f9a08
+   versions res 0x62 / fonts 0x53 / res_e 31 / sdfs_k 0x36
+   (cao hon 9.4.9 0x60/0x51/29/0x34 va rollback-for-949 0x61/0x52/30/0x35)
+2. Rollback ve DeeOS v9.4.9:
+   JX402_V1.0.0.73.rollback-v949stable-for-v9410-EMULATOR-ONLY.bin
+   12,615,752 B  SHA-256 ce33468f54770be9cfee0174b1a074ea4800d628c9011a0b9541a98686c6178a
+   versions res 0x63 / fonts 0x54 / res_e 32 / sdfs_k 0x37 (cao hon 9.4.10)
+   Payload byte-identical 9.4.9, label "DeeOS 9.4.9".
+   CHI flash rollback neu can. Sau rollback KHONG flash lai 9.4.10
+   duoc (version thap hon) - phai build ban moi version cao hon.
+3. Installer loader/apps Windows (KHONG Vibration Lab/v9-lab/Markets/Orbit):
+   deeos-loader-installer-windows-v9410.zip
+   181,192 B  SHA-256 75a3c545adfeb018053a9248986b81234c8c3df5d5d0d87347711b7693d85a9c
+   loader + Weather/Calendar/Reminders/Vela-Nav/Storage (5 app).
+Duong flash vat ly: 9.4.9 -> 9.4.10 -> rollback 9.4.9 neu can.
+Scripts: hidden_files/v9410/build_v9410.py + gate_v9410.py
++ emu_long_notify_v9410.py. RE: hidden_files/v9410-notify-re/REPORT.md
++ DETAIL-P5.md. Manifest: hidden_files/v9410/v9410-manifest.json
+
+Van de: thong bao dai qua Nothing X bi cut cung "thi cho..." chi co
+Bo qua, khong cuon tiep (anh Thanh 2026-12-16, body hien 99 ky tu/129B).
+
+Nguyen nhan goc (3 lop):
+1. BUG FIRMWARE THAT (da chung minh): tu 9.4.2 da co capture full body
+   <=254B + popup_wrap (crown scroll + label 720 + set_text capture),
+   nhung popup_wrap chay trong layout roi scene bind 0x101adfce tai
+   0x1006aa0e set lai body label tu record 181B (sanitizer dots bake
+   san). Override khong bao gio song toi frame dau - dung nhu 9.4.2
+   notes thua nhan chua co anh visual full-text.
+2. Anh 129B cua Thanh: duoi moi cap firmware (accept <=254B, store
+   sach <=180B), body long-mode 6 khong tu them "...". Nhieu kha nang
+   Nothing X cat ~128B phia phone (cung class Gadgetbridge 128B) -
+   firmware khong cuu duoc duoi text chua bao gio gui toi dong ho.
+3. Detail/list cat theo thiet ke: detail body mode4 dot + record 181B.
+
+Patch 9.4.10 (app only, res/fonts/res_e/sdfs_k byte-identical 9.4.9):
+P0 hook capture 0x100d4e8e -> overlay capture_clear: xoa magic truoc
+   moi insert, body oversize/invalid khong hien capture cu (emu 255B
+   truoc patch hien duoi capture 220B, sau patch fallback record).
+P1/P2 hook bind 0x1006aa0e -> overlay post_bind_wrap@0x10263168:
+   bind truoc, popup_wrap sau ghi de record text bang capture <=254B
+   (sanitize cap256 khong "...", strip VS16/ZWJ/skin-tone, label 720,
+   crown flag 0xC0000000 = crown + touch scroll). Giu return bind.
+   Op refresh tu ap lai, idempotent.
+P3 timeout popup 5s -> 20s (cfg 0x101f4bf4: 05 -> 14).
+P4 detail body mode4 dot -> mode6 scroll-circ (0x100727bc).
+P5 detail override hook 0x100727e6 -> overlay detail_wrap: capture
+   magic + prefix-match 32B + dai hon record thi sanitize/strip +
+   set_text capture; khong khop thi stock record text. Chi thong bao
+   moi nhat duoc override; list card giu preview 181B.
+Giu nguyen: tieng Viet full dau, emoji 1024, rung 1 nhip Tick 30ms
+(pattern assert), menu tram xang, nhac nen den duong, 4 mat.
+Label About: "DeeOS 9.4.10 / rebuild tu 1.0.0.73-wp2.14".
+
+Emu long-notify that (khong mock, tieng Viet thuan):
+  hidden_files/v9410/emu-longnotify-v9410b-20261216-103546
+  Body 128/181/220/255/254B (title 59B, end-marker HET-<n>): ACK het,
+  assertions=0, hard_fault=false, rung dung 1 set duty191 stop 30ms.
+  Popup 254B hien DU toi "HET-254", crown r-80 cuon xuong dong cuoi:
+  files/v9410-emu-notify-popup.png (+ scroll captures trong run dir).
+  255B: fallback record 181B + "...", khong stale capture (P0).
+  List/detail navigation trong emu chua vao duoc view22 (swipe ket o
+  menu) - P4/P5 detail chua co anh emu, can test may that.
+Gate OTA: hidden_files/v9410/gate-v9410-20261216-103750
+  9.4.9 -> OTA 9.4.10 accepted a041=01, modeled install app hash khop,
+  boot sach splash 30, notify tieng Viet ACK 0.067s, assertions=0.
+  Anh OTA files/v9410-emu-ota-updating.png.
+  Rollback OTA trong full gate bi SIGTERM o 37% (runtime limit, khong
+  phai loi firmware); rollback-only gate chay rieng VERDICT PASS:
+  OTA rollback accepted a041=01, modeled install app hash khop, boot
+  sach splash 30, notify ACK, assertions=0
+  (hidden_files/v9410/gate-rollback.log).
+  Caveat modeled install nand_all_match=false (TEMP tail) nhu moi gate.
+
+Gioi han con lai:
+- Nothing X cap ~128B (neu dung): duoi text khong toi dong ho, FW
+  khong cuu duoc. Test phan biet sau flash: gui body ASCII 200 ky tu
+  qua Nothing X dem ky tu hien; muon du text that phai Gadgetbridge
+  nang cap 128->254B hoac chap nhan.
+- Body >254B: firmware drop (accept cap), khong continuation phia
+  Nothing X. List card preview 181B + dots theo thiet ke.
+- Detail override chi thong bao moi nhat + prefix khop; cu hon hien
+  record 181B. Title popup 1 dong dot nhu cu.
+- Emoji + body dai khong test duoc tren QEMU (treo MMIO mau nhu 9.4.9).
+
+Checklist truoc flash (may that):
+[ ] Pin day / nguon on dinh, dong ho gan laptop
+[ ] Tat Bluetooth dien thoai (khong mo Nothing X)
+[ ] Copy ca 2 file .bin vao cmf-watch-utils, verify dung SHA-256 tren
+[ ] Rollback san sang
+[ ] Chi flash khi Thanh duyet dung hash d74b1744...bc04f9a08
+
+Cmd Windows theo thu tu (PowerShell):
+  cd "$HOME\cmf-watch-utils"
+  Get-FileHash .\JX402_V1.0.0.73.vi-ui-slim-v9410-EMULATOR-ONLY.bin -Algorithm SHA256
+  Get-FileHash .\JX402_V1.0.0.73.rollback-v949stable-for-v9410-EMULATOR-ONLY.bin -Algorithm SHA256
+  uv run --python 3.12 fwkit verify .\JX402_V1.0.0.73.vi-ui-slim-v9410-EMULATOR-ONLY.bin
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/cmf_watch.py info
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.vi-ui-slim-v9410-EMULATOR-ONLY.bin -v
+Flash xong: test thong bao dai (crown cuon popup, detail, timeout 20s,
+body ASCII 200 ky tu qua Nothing X dem cap phone). Chi chay installer
+neu Custom Apps trong: giai nen deeos-loader-installer-windows-v9410.zip,
+PowerShell trong thu muc installer:
+  powershell -ExecutionPolicy Bypass -File .\install.ps1
+Rollback neu can:
+  uv run --python 3.12 python tools/cmf_watch.py pair
+  uv run --python 3.12 python tools/ota_client.py --image .\JX402_V1.0.0.73.rollback-v949stable-for-v9410-EMULATOR-ONLY.bin -v
+
+Rui ro: rollback sua duoc loi firmware/UI; khong sua duoc mat nguon
+giua ghi NAND, chet bootloader/NAND/BLE. Emulator PASS khong thay
+test may that, dac biet detail P4/P5 va cap Nothing X.

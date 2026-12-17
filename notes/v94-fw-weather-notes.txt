@@ -1,0 +1,113 @@
+DeeOS v9.4 firmware weather — EMULATOR/OFFLINE ONLY, not flashed, no watch contact
+Date: 2026-12-08. Virtual OTA/rollback gate PASS (below). Flash decision is the user's.
+
+Deliverables
+- Candidate JX402_V1.0.0.73.vi-ui-slim-v94-weather-EMULATOR-ONLY.bin
+  10,427,464 B  SHA-256 10823a1f85b34acadf5c4c97805164f4f63ca7a18d07df276f5406e653b290cd
+  app SHA-256 e2e1e3bfde2750604f671e8a991fb39398f88409d1cafaa8608028fa43c61fde
+  fwkit verify OK; inner TEMP container CRCs verified; inner_payload parse OK.
+- Rollback JX402_V1.0.0.73.stock-rollback-v94-EMULATOR-ONLY.bin
+  56,903,752 B  SHA-256 2cd95e878c35b48ceef9af918e3e670558b879df3d83f15f5f377ff07e7c485a
+  (byte-identical stock rollback-v92; every DATA version already strictly higher)
+- Base v9.2 unchanged: 90eb9f29f1e9e21a39412f49740af73447446774ff0d17a8e3b08e07f228d00a
+- Builder hidden_files/v94-final/build_v94_final.py (wraps diagnostic
+  hidden_files/v94-fw-weather-lvgl/build_v94.py + REPORT.md);
+  manifest hidden_files/v94-final/v94-final-manifest.json;
+  gate hidden_files/v94-final/gate_v94.py, run gate-v94-20261208-142745.
+
+What it does
+- LVGL pill (340x46 at 63,382, opaque #0B141C, icon + label font24M /
+  Be Vietnam Pro) on BOTH watchface and menu (above snapshot/fallback
+  backdrop). Reads the REAL stock weather struct 0x3800b810:
+  condition u8 +0xc, temp i32 +0x10, city char[32] +0x158. No hardcoded
+  city/temp/condition. Format "%s  %d độ C" (no ° glyph in font24M
+  subset), placeholder "Chưa có dữ liệu" when never synced.
+- 1 s timer poll, change-only re-render (final addition over the
+  diagnostic: {cond,temp,city} cache in state block; unchanged ticks
+  skip label/icon redraw, pill still moved to front). DELETE callback
+  frees timer/font/state exactly once; alloc failure = no pill, view
+  still opens. Overlay appended after FMC stub+view table, app.bin
+  2,485,960 -> 2,510,156 B (ACTH extended; NOR app partition
+  3,452,928 B, headroom 942,772 B).
+- Offline: last struct values stay (proven). Reboot: NOT persisted
+  (diagnostic emu-reboot proved placeholder after reboot, no resend;
+  parser writes RAM only). Gadgetbridge sync/reconnect/provider push
+  that lands in the struct shows within 1 s; forcing a push on
+  Gadgetbridge app-open is outside DeeOS control (watch does request
+  via FFFF a06b on link; whether Gadgetbridge answers it is unproven
+  on hardware).
+
+Versions (correct app-only handling vs v9.2)
+- Only TEMP.bin payload changes vs v9.2 (asserted by partition hashes).
+- TEMP version stays sentinel 0xfefefefe (always pulled); DATA versions
+  unchanged: res 0x4c, fonts 0x3d, res_e 9, sdfs_k 0x20; app version
+  table identical to v9.2, so the new app expects exactly the DATA
+  already installed. No sacrificial DATA bump (v9 precedent: that only
+  burns the version ratchet).
+- Rollback DATA versions strictly higher: res 0x4d, fonts 0x3e,
+  res_e 10, sdfs_k 0x21.
+
+Bug caught by the gate (fixed)
+- Gate run 1 (gate-v94-20261208-141209) FAIL at modeled install:
+  diagnostic build_v94.py rebuilds TEMP via aota.build but never fixes
+  the inner TEMP container data CRC. OTA itself was accepted
+  (a041=01, served 3,086,620 B) but inner_payload rejected it
+  ("AOTA data CRC mismatch"). Final builder fixes inner TEMP CRCs,
+  re-saves, fixes outer CRCs, asserts both. Candidate hash changed
+  a0d5674e... -> 10823a1f...; app hash unchanged. Emulator scenario and
+  4-background runs were re-run on the fixed packages.
+
+Emulator evidence (real QEMU captures, no mock/composite)
+- Full scenario emu-final-full3-20261208-142028: boots=1, assertions=0,
+  no safemode, weather_data_rsp outLen=199 x2, view18 deleted x3.
+  Placeholder face -> inject sunny 28 Đắk Lắk (face+menu pill) ->
+  inject rain 26 Hồ Chí Minh WHILE MENU OPEN -> pill updates in place
+  (rain icon + "Hồ Chí Minh 26 độ C") -> face same -> BLE disconnect,
+  offline face keeps last values -> 2 menu cycles clean.
+  Captures: v94-weather-emulator-contact-sheet.png,
+  v94-weather-menu-rain-hcm.png, v94-weather-face-offline.png.
+- 4 backgrounds (fallback-trigger base + deeos_bg.bin swapped, final
+  overlay): emu-final-bg2-{lonely-cat,bears,glass-star,money}-*,
+  all boots=1, assertions=0, no safemode, weather_rsp=1, menu backdrop
+  = that background, sun icon + "Đắk Lắk 28 độ C" readable on every
+  one. Captures: v94-weather-bg4-emulator-contact-sheet.png,
+  v94-weather-menu-bg-{lonely-cat,bears,glass-star,money}.png.
+  Note lonely-cat asset is cat-on-green lonely-cat-bg-466.png, not the
+  black close-up face art.
+- One earlier full run (emu-final-full-20261208-140213) hard-faulted in
+  stock ISR code (PC 0x100eeb46, battery ADC mutex assertions) after
+  the sunny menu capture; reruns clean. Treated as emulator flake, not
+  overlay (pill had rendered correctly; fault PC is stock).
+- QEMU garbles stock face textures (known, also stock); pill/text/icon
+  render cleanly in every capture.
+
+Virtual OTA / rollback gate PASS (gate-v94-20261208-142745)
+- v9.2 -> v9.4: OTA accepted a041=01, END sent, served 3,063,168 B,
+  snapshot OK, boots=2; modeled install app hash == candidate app
+  hash; boot OK, no safemode, assertions=0, no hard fault, splash
+  79 frames, notification ACK reply received.
+- v9.4 -> rollback: OTA accepted a041=01, END sent, served
+  57,119,099 B, snapshot OK, boots=2; modeled install app hash ==
+  rollback app hash; boot OK, no safemode, assertions=0, splash
+  23 frames (stock logo), notification ACK reply received.
+- Rollback modeled install first attempt hit the known NAND
+  stale-TEMP-tail issue (2,352,948 stale bytes; real installer uses
+  OTA length); gate truncated TEMP to manifest file_size=1,317,068
+  and re-installed (v91/v92 precedent), recorded in summary.
+- nand_all_match=false in both phases is the known padding-block
+  behaviour (candidate: only sdfs_k mismatch, res/fonts/res_e match;
+  also present in passing v91/v92 gates), not a verdict criterion.
+
+Blockers / before any hardware step (flash still user's decision)
+1. Hardware-only unknowns: DE/GPU reading icon pixels from NOR rodata,
+   font24M open cost per view create, pill over AOD/face-refresh
+   paths, crown-scroll smoothness, GUI-heap headroom with heavy faces,
+   snapshot backdrop cache coherency (carried from v9.2).
+2. Design decisions open: pill always-on (placeholder shown) vs only
+   when synced; pill at y=382 overlaps bottom menu row / face bottom
+   complications; "độ C" vs adding a ° glyph to font24M subset.
+3. City cap 32 B UTF-8 from the payload; long names clip in the
+   284 px label (no shrink logic).
+4. No reboot persistence (above); FAT-save fix is feasible but needs
+   its own gate. Power-loss mid-NAND-write / recovery limits unchanged
+   from v9.2 notes; safe mode still planned v9.5.
